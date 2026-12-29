@@ -1,1 +1,189 @@
-value="{{ q }}"
+
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NapiKincs - Jó ajánlatok</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f7fb;
+            color: #222;
+        }
+        header {
+            background: #173b70;
+            color: white;
+            padding: 25px 15px;
+            text-align: center;
+        }
+        header h1 { margin: 0 0 8px; }
+        header p { margin: 0; }
+        nav {
+            text-align: center;
+            padding: 15px;
+            background: white;
+        }
+        nav a {
+            margin: 0 8px;
+            color: #173b70;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        main {
+            max-width: 1000px;
+            margin: 25px auto;
+            padding: 15px;
+        }
+        .search {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+        input, select, button {
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            font-size: 15px;
+        }
+        input { flex: 1; min-width: 0; }
+        button {
+            background: #173b70;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        .products {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+        }
+        .product {
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px #00000012;
+        }
+        .product img {
+            width: 100%;
+            height: 180px;
+            object-fit: contain;
+        }
+        .product h3 { color: #173b70; }
+        .price {
+            font-size: 20px;
+            font-weight: bold;
+            color: #18834b;
+        }
+        .deal {
+            display: inline-block;
+            background: #173b70;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 7px;
+            text-decoration: none;
+        }
+        .empty, .ad {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin: 20px 0;
+        }
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #777;
+        }
+        @media(max-width: 500px) {
+            .search { flex-wrap: wrap; }
+            .search input, .search select { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>💎 NapiKincs</h1>
+    <p>{{ t.tagline }}</p>
+</header>
+
+<nav>
+    <a href="/language/hu">Magyar</a>
+    <a href="/language/ro">Română</a>
+    <a href="/language/en">English</a>
+    {% if is_admin %}
+    <a href="/admin">Admin</a>
+    {% endif %}
+</nav>
+
+<main>
+    <h2>{{ t.latest }}</h2>
+
+    <form class="search" action="/" method="GET">
+        <input
+            type="text"
+            name="q"
+            placeholder="{{ t.search }}"
+            value="{{ q }}"
+        >
+
+        <select name="category">
+            <option value="">{{ t.all }}</option>
+            {% for cat in categories %}
+            <option value="{{ cat }}"
+                {% if selected_category == cat %}selected{% endif %}>
+                {{ cat }}
+            </option>
+            {% endfor %}
+        </select>
+
+        <button type="submit">{{ t.search }}</button>
+    </form>
+
+    <div class="ad">
+        {{ ad_html | safe }}
+    </div>
+
+    {% if products %}
+    <div class="products">
+        {% for product in products %}
+        <article class="product">
+
+            {% if product.image_url %}
+            <img src="{{ product.image_url }}" alt="{{ product.title }}">
+            {% endif %}
+
+            <h3>{{ product.title }}</h3>
+
+            <p>{{ product.description }}</p>
+
+            <p class="price">
+                {{ product.price }} {{ product.currency }}
+            </p>
+
+            <p>{{ product.category }}</p>
+
+            <a class="deal" href="{{ url_for('deal', product_id=product.id) }}">
+                {{ t.visit }}
+            </a>
+
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty">
+        <h3>{{ t.noitems }}</h3>
+    </div>
+    {% endif %}
+
+</main>
+
+<footer>
+    © 2026 NapiKincs - Minden jog fenntartva.
+</footer>
+
+</body>
+</html>
