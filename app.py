@@ -168,3 +168,61 @@ def privacy(): return render_template("privacy.html")
 
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=int(os.environ.get("PORT","5000")), debug=False)
+
+@app.route("/hirdetes-feladas", methods=["GET", "POST"])
+def hirdetes_feladas():
+    if request.method == "POST":
+        title = request.form.get("title", "").strip()
+        description = request.form.get("description", "").strip()
+        price = request.form.get("price", "").strip()
+        currency = request.form.get("currency", "RON").strip()
+        category = request.form.get("category", "").strip()
+        condition = request.form.get("condition", "").strip()
+        image_url = request.form.get("image_url", "").strip()
+
+        if not title or not category or condition not in ("Új", "Használt"):
+            return "A terméknév, kategória és állapot kötelező!", 400
+
+        description = "Állapot: " + condition + "\n" + description
+        product_url = "free-listing-" + secrets.token_urlsafe(16)
+
+        with db() as c:
+            c.execute("""
+                INSERT INTO products
+                (title, description, price, currency, category,
+                 image_url, product_url, lang, active)
+                VALUES (?, ?, ?, ?, ?, ?, ?, 'all', 1)
+            """, (title, description, price, currency, category,
+                  image_url, product_url))
+
+        flash("A hirdetésed ingyenesen felkerült!")
+        return redirect(url_for("home"))
+
+    return """
+    <h1>Ingyenes hirdetésfeladás</h1>
+    <form method="POST">
+      <p>Termék neve:</p>
+      <input name="title" required>
+      <p>Leírás:</p>
+      <textarea name="description"></textarea>
+      <p>Ár:</p>
+      <input name="price">
+      <select name="currency">
+        <option>RON</option>
+        <option>EUR</option>
+        <option>HUF</option>
+        <option>PLN</option>
+      </select>
+      <p>Kategória:</p>
+      <input name="category" required>
+      <p>Állapot:</p>
+      <select name="condition" required>
+        <option value="Új">Új</option>
+        <option value="Használt">Használt</option>
+      </select>
+      <p>Kép URL (nem kötelező):</p>
+      <input name="image_url">
+      <p><button type="submit">Ingyenes hirdetés feladása</button></p>
+    </form>
+    <a href="/">Vissza a főoldalra</a>
+    """
